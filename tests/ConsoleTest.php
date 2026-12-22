@@ -5,6 +5,7 @@ namespace Tests;
 use Alariva\EmailDomainBlacklist\BlacklistUpdateEmailDomainsCommand;
 use Alariva\EmailDomainBlacklist\Updater;
 use Illuminate\Support\Facades\Config;
+use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Console\Application as ConsoleApplication;
 use Symfony\Component\Console\Tester\CommandTester;
 
@@ -24,14 +25,14 @@ class ConsoleTest extends BaseTestCase
 
         $testedCommand = $this->app->make(BlacklistUpdateEmailDomainsCommand::class, [Updater::class]);
         $testedCommand->setLaravel(app());
-        $application->add($testedCommand);
+        $application->addCommand($testedCommand);
 
         $this->command = $application->find('blacklist:update-email-domains');
 
         $this->commandTester = new CommandTester($this->command);
     }
 
-    /** @test */
+    #[Test]
     public function it_syncs_blacklist_from_external_source_via_console()
     {
         Config::set('validation.email.blacklist.source', $this->stubPath);
@@ -42,7 +43,7 @@ class ConsoleTest extends BaseTestCase
 
         $records = $this->getStubRecordsCount();
 
-        $this->assertRegExp("/{$records} domains retrieved/", $this->commandTester->getDisplay());
+        $this->assertMatchesRegularExpression("/{$records} domains retrieved/", $this->commandTester->getDisplay());
     }
 
     protected function getStubRecordsCount()
